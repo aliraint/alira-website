@@ -74,6 +74,34 @@
   h1{margin:0;font-size:clamp(32px,5.2vw,56px);line-height:1.06;font-weight:800;letter-spacing:-.025em;max-width:860px;text-wrap:balance}
   .lede{margin:0;font-size:clamp(16px,1.6vw,19px);color:var(--muted);max-width:640px;text-wrap:pretty}
   .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px}
+  .desk{width:100%;max-width:780px;margin-top:22px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 60px -28px rgba(59,21,48,.28);overflow:hidden}
+  .desk-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted)}
+  .desk-top i{width:9px;height:9px;border-radius:50%;background:var(--line);display:inline-block}
+  .desk-top b{color:var(--plum);font-weight:700}
+  .desk-top .live{margin-left:auto;display:inline-flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:.1em;font-size:10px}
+  .desk-top .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--magenta);box-shadow:0 0 0 0 rgba(194,24,91,.5);animation:livePulse 1.8s infinite}
+  @keyframes livePulse{70%{box-shadow:0 0 0 7px rgba(194,24,91,0)}100%{box-shadow:0 0 0 0 rgba(194,24,91,0)}}
+  .feed-wrap{position:relative;height:150px;overflow:hidden;padding:0 16px;background:linear-gradient(#fff,#fff) padding-box}
+  .feed-wrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
+  .feed{list-style:none;margin:0;padding:8px 0 0;will-change:transform}
+  .feed li{display:flex;align-items:center;gap:12px;height:28px;font:500 12.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--plum-2);white-space:nowrap}
+  .feed .t{color:var(--muted);opacity:.75;flex:none}
+  .feed .st{flex:none;width:76px;text-align:center;padding:5px 0;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.08em}
+  .st.offer{background:var(--blush);color:var(--muted)}
+  .st.match{background:#FBE0EC;color:var(--magenta-dark)}
+  .st.confirm{background:var(--yellow-soft);color:#7A5A00}
+  .st.loaded{background:var(--magenta);color:#fff}
+  .feed .id{flex:none;color:var(--magenta);font-weight:700}
+  .feed .d{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .feed li.new{animation:rowIn .6s cubic-bezier(.2,.75,.2,1)}
+  @keyframes rowIn{from{opacity:0}to{opacity:1}}
+  .desk-bot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center;padding:14px 16px 16px;border-top:1px solid var(--line);background:#FFFBFD}
+  .stages{display:flex;align-items:center;gap:6px;font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--muted)}
+  .stages span{padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;transition:background .35s,color .35s,border-color .35s}
+  .stages span.on{background:var(--magenta);border-color:var(--magenta);color:#fff}
+  .stages em{flex:1;height:1px;background:var(--edge);min-width:6px}
+  .spark{display:block;width:100%;height:46px}
+  @media (max-width:640px){.feed .t{display:none}.desk-bot{grid-template-columns:1fr}.feed .st{width:68px}}
   .facts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0 0;padding:0;list-style:none}
   .facts li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--plum-2)}
   .facts li::before{content:"";width:8px;height:8px;background:var(--magenta);transform:rotate(45deg)}
@@ -376,6 +404,14 @@
         <li>Worldwide trade</li>
         <li>Payment before loading</li>
       </ul>
+      <div class="desk" role="img" aria-label="Illustration of deals moving from offer to loaded">
+        <div class="desk-top" aria-hidden="true"><i></i><i></i><i></i><span><b>alira</b> / deal-desk</span><span class="live">example flow</span></div>
+        <div class="feed-wrap" aria-hidden="true"><ul class="feed" id="feed"></ul></div>
+        <div class="desk-bot" aria-hidden="true">
+          <div class="stages" id="stages"><span>OFFER</span><em></em><span>MATCH</span><em></em><span>CONFIRM</span><em></em><span>LOADED</span></div>
+          <svg class="spark" viewBox="0 0 300 46" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#C2185B" stop-opacity=".22"/><stop offset="1" stop-color="#C2185B" stop-opacity="0"/></linearGradient></defs><path id="spA" fill="url(#sg)"/><path id="spL" fill="none" stroke="#C2185B" stroke-width="1.8" vector-effect="non-scaling-stroke"/><circle id="spD" r="3" fill="#C2185B"/></svg>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -615,6 +651,66 @@
 
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
+  (function () {
+    var feed = document.getElementById('feed'); if (!feed) return;
+    var stagesEl = document.querySelectorAll('#stages span');
+    var CATS = ['Cosmetics', 'Branded clothing', 'Detergents', 'Electronics', 'Toys', 'Footwear', 'Household goods', 'Beverages', 'Sportswear', 'Kitchenware', 'Personal care', 'Stationery'];
+    var VOLS = ['4 pallets', '1 truck', '12 pallets', 'full lot', '2 trucks', '26 pallets', '8 pallets', '33 pallets'];
+    var CC = ['BE', 'NL', 'DE', 'FR', 'PL', 'IT', 'ES', 'GB', 'AE', 'US', 'TR', 'CZ', 'RO', 'SE'];
+    var STAGES = [['offer', 'OFFER'], ['match', 'MATCH'], ['confirm', 'CONFIRM'], ['loaded', 'LOADED']];
+    var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    var nextId = 1040 + Math.floor(Math.random() * 300), deals = [];
+    function newDeal() {
+      var a = pick(CC), b = pick(CC); while (b === a) b = pick(CC);
+      return { id: 'A-' + (nextId++), stage: 0, txt: pick(CATS) + ' · ' + pick(VOLS) + ' · ' + a + ' → ' + b };
+    }
+    function step() {
+      var d;
+      if (deals.length < 3 || Math.random() < 0.35) { d = newDeal(); deals.push(d); }
+      else { d = deals[Math.floor(Math.random() * deals.length)]; d.stage++; }
+      if (d.stage >= 3) { d.stage = 3; deals.splice(deals.indexOf(d), 1); }
+      return d;
+    }
+    function tm(off) { var n = new Date(Date.now() - (off || 0) * 1000); return [n.getHours(), n.getMinutes(), n.getSeconds()].map(function (x) { return ('0' + x).slice(-2); }).join(':'); }
+    function row(d, anim, off) {
+      var li = document.createElement('li'); if (anim) li.className = 'new';
+      var st = STAGES[d.stage];
+      li.innerHTML = '<span class="t">' + tm(off) + '</span><span class="st ' + st[0] + '">' + st[1] + '</span><span class="id">#' + d.id + '</span><span class="d"></span>';
+      li.lastChild.textContent = d.txt;
+      return li;
+    }
+    // spark line
+    var pts = [], N = 40, v = 20;
+    for (var i = 0; i < N; i++) { v = Math.max(6, Math.min(40, v + (Math.random() - 0.42) * 6)); pts.push(v); }
+    var spA = document.getElementById('spA'), spL = document.getElementById('spL'), spD = document.getElementById('spD');
+    function drawSpark() {
+      var dx = 300 / (N - 1), d = '';
+      for (var i = 0; i < N; i++) d += (i ? 'L' : 'M') + (i * dx).toFixed(1) + ' ' + (46 - pts[i]).toFixed(1);
+      spL.setAttribute('d', d); spA.setAttribute('d', d + 'L300 46L0 46Z');
+      spD.setAttribute('cx', 300); spD.setAttribute('cy', (46 - pts[N - 1]).toFixed(1));
+    }
+    function tick(anim, off) {
+      var d = step();
+      feed.insertBefore(row(d, anim, off), feed.firstChild);
+      while (feed.children.length > 7) feed.removeChild(feed.lastChild);
+      stagesEl.forEach(function (s, i) { s.classList.toggle('on', i === d.stage); });
+      v = Math.max(6, Math.min(40, pts[N - 1] + (Math.random() - (d.stage === 3 ? 0.2 : 0.5)) * 7));
+      pts.shift(); pts.push(v); drawSpark();
+      if (anim) {
+        feed.style.transition = 'none'; feed.style.transform = 'translateY(-28px)';
+        feed.getBoundingClientRect();
+        feed.style.transition = 'transform .55s cubic-bezier(.2,.75,.2,1)'; feed.style.transform = 'translateY(0)';
+      }
+    }
+    for (var k = 0; k < 6; k++) tick(false, (6 - k) * 2);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var timer = null, visible = true;
+    function run() { if (!timer && visible && !document.hidden) timer = setInterval(function () { tick(true); }, 1700); }
+    function stop() { clearInterval(timer); timer = null; }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? run() : stop(); }).observe(feed);
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : run(); });
+    run();
+  })();
   document.querySelectorAll('.faq details').forEach(function (d) {
     var sm = d.querySelector('summary'), an = d.querySelector('.ans');
     sm.addEventListener('click', function (e) {
