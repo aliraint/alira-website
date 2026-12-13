@@ -95,6 +95,9 @@
   .volumes{display:grid;gap:14px}
   .vol{display:flex;align-items:center;gap:18px;background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
   .vol .icon{flex:none}
+  .vol .viz{flex:none;width:156px;height:96px;margin:0;border-radius:12px}
+  .vol{padding:12px 22px 12px 12px}
+  @media (max-width:420px){.vol .viz{width:124px;height:84px}.vol{gap:14px}}
   .vol h3{margin:0 0 2px;font-size:18px;font-weight:800}
   .vol p{margin:0;font-size:15px;color:var(--muted)}
   .icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--blush)}
@@ -129,7 +132,18 @@
   .v4 .a-truck{transform-box:view-box}
   @media (prefers-reduced-motion:no-preference){
     .viz *{animation-duration:6s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.5,0,.2,1);animation-fill-mode:both;animation-play-state:paused}
-    .steps.play .viz *{animation-play-state:running}
+    .steps.play .viz *,.volumes.play .viz *{animation-play-state:running}
+    /* offer – pallet */
+    .o1 .a-stack{animation-name:stackIn}
+    .o1 .s2{animation-delay:.9s}.o1 .s3{animation-delay:1.8s}
+    /* offer – truck */
+    .o2 .a-slot{animation-name:slotIn}
+    .o2 .a-full{transform-origin:center;animation-name:fullPop}
+    /* offer – full lot */
+    .o3 .a-cell{animation-name:cellIn}
+    .o3 .a-select{stroke-dasharray:330;animation-name:selectDraw}
+    .o3 .a-tint{animation-name:tintIn}
+    .o3 .a-all{transform-origin:center;animation-name:fullPop}
     /* 1 – message */
     .v1 .a-line{transform-origin:left center;animation-name:typeLine}
     .v1 .a-line:nth-of-type(2){animation-delay:.25s}.v1 .a-line:nth-of-type(3){animation-delay:.5s}
@@ -174,6 +188,12 @@
   @keyframes paidPop{0%{transform:scale(0);opacity:0}8%{transform:scale(1.15);opacity:1}12%,88%{transform:scale(1);opacity:1}96%,100%{transform:scale(.6);opacity:0}}
   @keyframes truckDrive{0%,12%{transform:translateX(-200px)}36%,58%{transform:translateX(0)}86%,100%{transform:translateX(200px)}}
   @keyframes wheel{to{transform:rotate(360deg)}}
+  @keyframes stackIn{0%{transform:translateY(-34px);opacity:0}8%{transform:translateY(2px);opacity:1}11%,84%{transform:none;opacity:1}94%,100%{opacity:0}}
+  @keyframes slotIn{0%{transform:translateX(-26px);opacity:0}8%,84%{transform:none;opacity:1}94%,100%{opacity:0}}
+  @keyframes fullPop{0%,56%{transform:scale(0);opacity:0}62%{transform:scale(1.15);opacity:1}66%,86%{transform:scale(1);opacity:1}94%,100%{transform:scale(.6);opacity:0}}
+  @keyframes cellIn{0%{opacity:0;transform:scale(.4)}8%,86%{opacity:1;transform:none}94%,100%{opacity:0}}
+  @keyframes selectDraw{0%,38%{stroke-dashoffset:330;opacity:1}54%,86%{stroke-dashoffset:0;opacity:1}94%,100%{opacity:0}}
+  @keyframes tintIn{0%,52%{opacity:0}60%,86%{opacity:1}94%,100%{opacity:0}}
   @keyframes loadBox{0%,40%{transform:translate(0,0);opacity:1}50%{transform:translate(64px,-8px);opacity:1}53%,100%{transform:translate(64px,-8px);opacity:0}}
   .steps h3{margin:0 0 6px;font-size:18px;font-weight:800}
   .steps p{margin:0;color:var(--muted)}
@@ -349,15 +369,15 @@
       </div>
       <div class="volumes" aria-label="Order sizes">
         <div class="vol">
-          <span class="icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C2185B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="7" height="6" rx=".5"/><rect x="13" y="10" width="7" height="6" rx=".5"/><rect x="8.5" y="3.5" width="7" height="6" rx=".5"/><path d="M2 18h20M4 18v2.5M12 18v2.5M20 18v2.5"/></svg></span>
+          <div class="viz o1" aria-hidden="true"><span class="tag"><b>×1</b> → 3</span><svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid meet"><path d="M6 79H154" stroke="#2A0F22" stroke-width="1" opacity=".25"/><g class="a-stack s1"><rect x="12" y="70" width="40" height="5" rx="1" fill="#2A0F22"/><rect x="14" y="75" width="6" height="3" fill="#2A0F22"/><rect x="29" y="75" width="6" height="3" fill="#2A0F22"/><rect x="44" y="75" width="6" height="3" fill="#2A0F22"/><rect x="13" y="55" width="18" height="15" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.4"/><rect x="33" y="55" width="18" height="15" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.4"/><rect x="23" y="40" width="18" height="15" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.4"/><path d="M22 55v5M42 55v5M32 40v5" stroke="#C2185B" stroke-width="1.6"/></g><g class="a-stack s2"><rect x="60" y="70" width="40" height="5" rx="1" fill="#2A0F22"/><rect x="62" y="75" width="6" height="3" fill="#2A0F22"/><rect x="77" y="75" width="6" height="3" fill="#2A0F22"/><rect x="92" y="75" width="6" height="3" fill="#2A0F22"/><rect x="61" y="55" width="18" height="15" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.4"/><rect x="81" y="55" width="18" height="15" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.4"/><rect x="71" y="40" width="18" height="15" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.4"/><path d="M70 55v5M90 55v5M80 40v5" stroke="#C2185B" stroke-width="1.6"/></g><g class="a-stack s3"><rect x="108" y="70" width="40" height="5" rx="1" fill="#2A0F22"/><rect x="110" y="75" width="6" height="3" fill="#2A0F22"/><rect x="125" y="75" width="6" height="3" fill="#2A0F22"/><rect x="140" y="75" width="6" height="3" fill="#2A0F22"/><rect x="109" y="55" width="18" height="15" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.4"/><rect x="129" y="55" width="18" height="15" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.4"/><rect x="119" y="40" width="18" height="15" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.4"/><path d="M118 55v5M138 55v5M128 40v5" stroke="#C2185B" stroke-width="1.6"/></g></svg></div>
           <div><h3>Per pallet</h3><p>Start with a few pallets and see how it sells.</p></div>
         </div>
         <div class="vol">
-          <span class="icon y" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2A0F22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 9h4l4 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
+          <div class="viz o2" aria-hidden="true"><span class="tag"><b>×33</b></span><svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid meet"><path d="M6 84H154" stroke="#2A0F22" stroke-width="1" opacity=".25"/><rect x="14" y="27" width="106" height="44" rx="3" fill="#fff" stroke="#2A0F22" stroke-width="1.6"/><rect class="a-slot" x="19" y="32" width="16" height="34" rx="2" fill="#FCEEF4" stroke="#C2185B" stroke-width="1.3" style="animation-delay:0.00s"/><rect class="a-slot" x="39" y="32" width="16" height="34" rx="2" fill="#FCEEF4" stroke="#C2185B" stroke-width="1.3" style="animation-delay:0.35s"/><rect class="a-slot" x="59" y="32" width="16" height="34" rx="2" fill="#FCEEF4" stroke="#C2185B" stroke-width="1.3" style="animation-delay:0.70s"/><rect class="a-slot" x="79" y="32" width="16" height="34" rx="2" fill="#FCEEF4" stroke="#C2185B" stroke-width="1.3" style="animation-delay:1.05s"/><rect class="a-slot" x="99" y="32" width="16" height="34" rx="2" fill="#FCEEF4" stroke="#C2185B" stroke-width="1.3" style="animation-delay:1.40s"/><path d="M120 40h14l9 11v20h-23z" fill="#2A0F22"/><path d="M124 43h8l6 7h-14z" fill="#FCEEF4"/><rect x="14" y="71" width="129" height="4" fill="#2A0F22"/><circle cx="34" cy="78" r="5.5" fill="#2A0F22"/><circle cx="34" cy="78" r="2" fill="#fff"/><circle cx="50" cy="78" r="5.5" fill="#2A0F22"/><circle cx="50" cy="78" r="2" fill="#fff"/><circle cx="132" cy="78" r="5.5" fill="#2A0F22"/><circle cx="132" cy="78" r="2" fill="#fff"/><g transform="translate(132 20)"><g class="a-full"><rect x="-19" y="-9" width="38" height="18" rx="9" fill="#F7D154" stroke="#2A0F22" stroke-width="1.2"/><text y="4" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9" font-weight="700" fill="#2A0F22">FULL</text></g></g></svg></div>
           <div><h3>Per truck</h3><p>A full trailer, for a better price per unit.</p></div>
         </div>
         <div class="vol">
-          <span class="icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C2185B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
+          <div class="viz o3" aria-hidden="true"><span class="tag"><b>100</b>%</span><svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid meet"><rect class="a-cell" x="30" y="34" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.00s"/><rect class="a-cell" x="47" y="34" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.12s"/><rect class="a-cell" x="64" y="34" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.24s"/><rect class="a-cell" x="81" y="34" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.36s"/><rect class="a-cell" x="98" y="34" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.48s"/><rect class="a-cell" x="115" y="34" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.60s"/><rect class="a-cell" x="30" y="48" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.12s"/><rect class="a-cell" x="47" y="48" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.24s"/><rect class="a-cell" x="64" y="48" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.36s"/><rect class="a-cell" x="81" y="48" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.48s"/><rect class="a-cell" x="98" y="48" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.60s"/><rect class="a-cell" x="115" y="48" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.72s"/><rect class="a-cell" x="30" y="62" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.24s"/><rect class="a-cell" x="47" y="62" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.36s"/><rect class="a-cell" x="64" y="62" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.48s"/><rect class="a-cell" x="81" y="62" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.60s"/><rect class="a-cell" x="98" y="62" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.72s"/><rect class="a-cell" x="115" y="62" width="14" height="11" rx="1.5" fill="#fff" stroke="#2A0F22" stroke-width="1.2" style="animation-delay:0.84s"/><rect class="a-tint" x="26" y="30" width="107" height="49" rx="5" fill="#C2185B" fill-opacity=".13"/><rect class="a-select" x="24" y="28" width="111" height="53" rx="6" fill="none" stroke="#C2185B" stroke-width="1.6" stroke-dasharray="4 3"/><g transform="translate(132 20)"><g class="a-all"><rect x="-15" y="-9" width="30" height="18" rx="9" fill="#F7D154" stroke="#2A0F22" stroke-width="1.2"/><text y="4" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9" font-weight="700" fill="#2A0F22">ALL</text></g></g></svg></div>
           <div><h3>Full lot</h3><p>Take the whole lot for the best price.</p></div>
         </div>
       </div>
@@ -559,9 +579,10 @@
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
   (function () {
-    var st = document.querySelector('#how .steps'); if (!st) return;
-    if (!('IntersectionObserver' in window)) { st.classList.add('play'); return; }
-    new IntersectionObserver(function (es) { es.forEach(function (e) { st.classList.toggle('play', e.isIntersecting); }); }, { threshold: 0.15 }).observe(st);
+    var els = document.querySelectorAll('#how .steps, #offer .volumes');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('play'); }); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('play', e.isIntersecting); }); }, { threshold: 0.15 });
+    els.forEach(function (el) { io.observe(el); });
   })();
   (function () {
     var f = document.getElementById('enquiry'), err = document.getElementById('form-error'),
