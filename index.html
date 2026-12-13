@@ -101,18 +101,16 @@
   .icon.y{background:var(--yellow-soft)}
 
   /* globe */
-  .world{background:var(--plum);color:#F3DCE6;position:relative;overflow:hidden}
+  .world{background:linear-gradient(180deg,var(--cream) 0%,var(--blush) 100%);position:relative;overflow:hidden;border-top:1px solid var(--line)}
   .world .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center}
-  .world h2{color:#FFFBF7}
-  .world .eyebrow{color:var(--pink)}
-  .world p.lead{margin:0 0 28px;font-size:18px;max-width:520px;color:#E9D3DF}
+  .world p.lead{margin:0 0 28px;font-size:18px;max-width:520px;color:var(--muted)}
   .world ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-  .world li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
-  .world li::before{content:"";flex:none;width:9px;height:9px;margin-top:8px;background:var(--yellow);transform:rotate(45deg)}
+  .world li{display:flex;gap:12px;align-items:flex-start;font-size:16px;font-weight:600;color:var(--plum-2)}
+  .world li::before{content:"";flex:none;width:9px;height:9px;margin-top:7px;background:var(--magenta);transform:rotate(45deg)}
   .globe-wrap{position:relative;width:100%;max-width:560px;aspect-ratio:1/1;justify-self:center;touch-action:pan-y;cursor:grab}
   .globe-wrap:active{cursor:grabbing}
-  .globe-wrap canvas{width:100%;height:100%;display:block}
-  .globe-wrap::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(247,163,199,.16),rgba(194,24,91,.06) 45%,transparent 70%);pointer-events:none}
+  .globe-wrap canvas{position:relative;width:100%;height:100%;display:block}
+  .globe-wrap::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFFFFF 0%,#FFF6FA 45%,#FBE3EE 100%);box-shadow:0 30px 60px -20px rgba(59,21,48,.18),inset 0 0 0 1px rgba(194,24,91,.10);pointer-events:none}
   @media (max-width:900px){.world .grid2{grid-template-columns:1fr;gap:28px}.globe-wrap{max-width:420px}}
 
   /* steps */
@@ -446,113 +444,120 @@
   var wrap = document.getElementById("spin-globe"); if (!wrap) return;
   var cv = wrap.querySelector('canvas'), ctx = cv.getContext('2d');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var D = Math.PI / 180, N = LAND.length / 2;
-  var lon = new Float32Array(N), cl = new Float32Array(N), sl = new Float32Array(N);
-  for (var i = 0; i < N; i++) { lon[i] = LAND[2 * i] / 10 * D; var la = LAND[2 * i + 1] / 10 * D; cl[i] = Math.cos(la); sl[i] = Math.sin(la); }
-  var HQ = [4.35, 50.85];
-  var CITIES = [[-74,40.7],[-118.2,34],[-87.6,41.9],[-79.4,43.7],[-99.1,19.4],[-46.6,-23.5],[-58.4,-34.6],[-77,-12],[-74.1,4.7],[-0.1,51.5],[2.35,48.85],[13.4,52.5],[4.9,52.4],[-3.7,40.4],[12.5,41.9],[21,52.2],[28.9,41],[37.6,55.75],[-7.6,33.6],[31.2,30],[3.4,6.5],[36.8,-1.3],[28,-26.2],[55.3,25.2],[46.7,24.7],[72.8,19.1],[77.2,28.6],[90.4,23.8],[100.5,13.75],[103.8,1.35],[106.8,-6.2],[114.2,22.3],[121.5,31.2],[116.4,39.9],[127,37.5],[139.7,35.7],[151.2,-33.9],[144.9,-37.8],[174.8,-36.8]];
-  var deals = [], nextSpawn = 0, rot = -20 * D, tilt = 22 * D, W = 0, R = 0, dpr = 1, last = 0, visible = true, drag = null, vel = 0.0026;
+  var D = Math.PI / 180, N = LAND.length / 2, TILT = 22 * D, CT = Math.cos(TILT), ST = Math.sin(TILT);
+  // land points as unit vectors
+  var LX = new Float32Array(N), LY = new Float32Array(N), LZ = new Float32Array(N);
+  for (var i = 0; i < N; i++) { var lo = LAND[2 * i] / 10 * D, la = LAND[2 * i + 1] / 10 * D; LX[i] = Math.cos(la) * Math.cos(lo); LY[i] = Math.cos(la) * Math.sin(lo); LZ[i] = Math.sin(la); }
+  // graticule as unit-vector polylines
   function vec(lo, la) { lo *= D; la *= D; return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; }
-  function proj(v, h) { // v unit vector [x,y,z] in earth frame; returns screen x,y and depth
-    var c = Math.cos(rot), s = Math.sin(rot);
-    var x = v[0] * c - v[1] * s, y = v[0] * s + v[1] * c, z = v[2];
-    var px = y, py = z * Math.cos(tilt) - x * Math.sin(tilt), dz = z * Math.sin(tilt) + x * Math.cos(tilt);
-    h = h || 1; return [W / 2 + R * px * h, W / 2 - R * py * h, dz];
+  var GRID = [];
+  for (var g = -150; g <= 180; g += 30) { var m = []; for (var a = -90; a <= 90; a += 3) m.push(vec(g, a)); GRID.push(m); }
+  for (var p = -60; p <= 60; p += 30) { var q = []; for (var b = -180; b <= 180; b += 3) q.push(vec(b, p)); GRID.push(q); }
+  var HQ = vec(4.35, 50.85);
+  var CITIES = [[-74,40.7],[-118.2,34],[-87.6,41.9],[-79.4,43.7],[-99.1,19.4],[-46.6,-23.5],[-58.4,-34.6],[-77,-12],[-74.1,4.7],[-0.1,51.5],[2.35,48.85],[13.4,52.5],[4.9,52.4],[-3.7,40.4],[12.5,41.9],[21,52.2],[28.9,41],[37.6,55.75],[-7.6,33.6],[31.2,30],[3.4,6.5],[36.8,-1.3],[28,-26.2],[55.3,25.2],[46.7,24.7],[72.8,19.1],[77.2,28.6],[90.4,23.8],[100.5,13.75],[103.8,1.35],[106.8,-6.2],[114.2,22.3],[121.5,31.2],[116.4,39.9],[127,37.5],[139.7,35.7],[151.2,-33.9],[144.9,-37.8],[174.8,-36.8]].map(function (c) { return vec(c[0], c[1]); });
+  var rot = -20 * D, cr = 1, sr = 0, W = 0, R = 0, C = 0, dpr = 1, last = 0, running = false, visible = true, drag = null, VEL = 0.000165; // rad per ms
+  var deals = [], nextSpawn = 0, STEPS = 72;
+  // project unit vector (optionally lifted by h) -> fills out[0..2] = x, y, depth
+  var out = [0, 0, 0];
+  function P(x0, y0, z0, h) {
+    var x = x0 * cr - y0 * sr, y = x0 * sr + y0 * cr;
+    out[0] = C + R * y * h; out[1] = C - R * (z0 * CT - x * ST) * h; out[2] = z0 * ST + x * CT; return out;
   }
-  function slerp(a, b, t) {
-    var d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), s = Math.sin(d);
-    if (s < 1e-6) return a; var p = Math.sin((1 - t) * d) / s, q = Math.sin(t * d) / s;
-    return [a[0] * p + b[0] * q, a[1] * p + b[1] * q, a[2] * p + b[2] * q];
+  function slerpInto(A, B, ang, sinA, t, o) {
+    var k1 = Math.sin((1 - t) * ang) / sinA, k2 = Math.sin(t * ang) / sinA;
+    o[0] = A[0] * k1 + B[0] * k2; o[1] = A[1] * k1 + B[1] * k2; o[2] = A[2] * k1 + B[2] * k2; return o;
   }
-  var hq = vec(HQ[0], HQ[1]); var CV = CITIES.map(function (c) { return vec(c[0], c[1]); });
-  function facing(v) { return proj(v)[2]; }
+  var tmp = [0, 0, 0];
   function spawn(t) {
-    for (var tries = 0; tries < 14; tries++) {
-      var A = Math.random() < 0.35 ? hq : CV[Math.floor(Math.random() * CV.length)], B = CV[Math.floor(Math.random() * CV.length)];
+    for (var tries = 0; tries < 16; tries++) {
+      var A = Math.random() < 0.35 ? HQ : CITIES[(Math.random() * CITIES.length) | 0], B = CITIES[(Math.random() * CITIES.length) | 0];
       if (A === B) continue;
       var dot = A[0] * B[0] + A[1] * B[1] + A[2] * B[2]; if (dot > 0.985) continue;
-      if (tries < 10 && (facing(A) < 0.15 || facing(B) < 0.15)) continue;
+      if (tries < 12 && (P(A[0], A[1], A[2], 1)[2] < 0.12 || P(B[0], B[1], B[2], 1)[2] < 0.12)) continue;
       var ang = Math.acos(Math.max(-1, Math.min(1, dot)));
-      deals.push({ a: A, b: B, born: t, dur: 1.1 + ang * 0.9, h: 0.06 + ang * 0.09 }); return;
+      // precompute the arc points once (earth frame) -> rotation only per frame
+      var pts = new Float32Array((STEPS + 1) * 4), sinA = Math.sin(ang), h = 0.06 + ang * 0.085;
+      for (var k = 0; k <= STEPS; k++) { var u = k / STEPS; slerpInto(A, B, ang, sinA, u, tmp); pts[k * 4] = tmp[0]; pts[k * 4 + 1] = tmp[1]; pts[k * 4 + 2] = tmp[2]; pts[k * 4 + 3] = 1 + h * Math.sin(Math.PI * u); }
+      deals.push({ A: A, B: B, pts: pts, born: t, dur: 1200 + ang * 900 }); return;
     }
   }
   function size() {
     var r = wrap.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.max(200, Math.round(r.width)); R = W * 0.42;
-    cv.width = W * dpr; cv.height = W * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = Math.max(200, Math.round(r.width)); R = W * 0.42; C = W / 2;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(W * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+  function seen(o) { return o[2] > 0 || ((o[0] - C) * (o[0] - C) + (o[1] - C) * (o[1] - C)) > R * R; }
   function draw(t) {
+    cr = Math.cos(rot); sr = Math.sin(rot);
     ctx.clearRect(0, 0, W, W);
-    // outline
-    ctx.beginPath(); ctx.arc(W / 2, W / 2, R, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(247,163,199,0.22)'; ctx.lineWidth = 1; ctx.stroke();
-    // graticule
-    ctx.strokeStyle = 'rgba(247,163,199,0.07)'; ctx.lineWidth = 1;
-    for (var g = -150; g <= 180; g += 30) { ctx.beginPath(); var on = false; for (var la = -90; la <= 90; la += 4) { var p = proj(vec(g, la)); if (p[2] > 0) { on ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); on = true; } else on = false; } ctx.stroke(); }
-    for (var pa = -60; pa <= 60; pa += 30) { ctx.beginPath(); var on2 = false; for (var lo = -180; lo <= 180; lo += 4) { var q = proj(vec(lo, pa)); if (q[2] > 0) { on2 ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); on2 = true; } else on2 = false; } ctx.stroke(); }
-    // land dots
-    var c = Math.cos(rot), s = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt), ds = Math.max(1.1, W / 330);
+    // graticule (one path)
+    ctx.beginPath();
+    for (var gi = 0; gi < GRID.length; gi++) { var line = GRID[gi], on = false; for (var j = 0; j < line.length; j++) { var v = line[j], o = P(v[0], v[1], v[2], 1); if (o[2] > 0) { on ? ctx.lineTo(o[0], o[1]) : ctx.moveTo(o[0], o[1]); on = true; } else on = false; } }
+    ctx.strokeStyle = 'rgba(42,15,34,0.07)'; ctx.lineWidth = 1; ctx.stroke();
+    // land dots, batched into 4 depth bands (4 fills instead of ~1300)
+    var ds = Math.max(1.3, W / 300), hs = ds / 2;
+    var bands = [[], [], [], []];
     for (var i = 0; i < N; i++) {
-      var x0 = cl[i] * Math.cos(lon[i]), y0 = cl[i] * Math.sin(lon[i]), z = sl[i];
-      var x = x0 * c - y0 * s, y = x0 * s + y0 * c, dz = z * st + x * ct;
-      if (dz <= 0) continue;
-      var px = W / 2 + R * y, py = W / 2 - R * (z * ct - x * st);
-      ctx.fillStyle = 'rgba(247,163,199,' + (0.18 + 0.72 * dz).toFixed(2) + ')';
-      ctx.fillRect(px - ds / 2, py - ds / 2, ds, ds);
+      var x = LX[i] * cr - LY[i] * sr, dz = LZ[i] * ST + x * CT; if (dz <= 0) continue;
+      var y = LX[i] * sr + LY[i] * cr; bands[dz > 0.75 ? 3 : dz > 0.5 ? 2 : dz > 0.25 ? 1 : 0].push(C + R * y - hs, C - R * (LZ[i] * CT - x * ST) - hs);
     }
-    // live deals
-    var sec = t / 1000;
-    if (!reduce && t > nextSpawn && deals.length < 24) { spawn(t); nextSpawn = t + 120 + Math.random() * 260; }
-    if (reduce && !deals.length) { for (var r0 = 0; r0 < 9; r0++) spawn(-1); }
+    var BA = [0.16, 0.32, 0.5, 0.68];
+    for (var bi = 0; bi < 4; bi++) { var arr = bands[bi]; if (!arr.length) continue; ctx.beginPath(); for (var k = 0; k < arr.length; k += 2) ctx.rect(arr[k], arr[k + 1], ds, ds); ctx.fillStyle = 'rgba(42,15,34,' + BA[bi] + ')'; ctx.fill(); }
+    // deals
+    if (!reduce && t >= nextSpawn && deals.length < 24) { spawn(t); nextSpawn = t + 120 + Math.random() * 260; }
+    if (reduce && !deals.length) for (var r0 = 0; r0 < 9; r0++) spawn(0);
+    ctx.lineCap = 'round';
     for (var di = deals.length - 1; di >= 0; di--) {
-      var dl = deals[di], age = reduce ? dl.dur * 0.75 : (t - dl.born) / 1000, grow = Math.min(1, age / dl.dur), lifeEnd = dl.dur + 1.6;
-      if (age > lifeEnd) { deals.splice(di, 1); continue; }
-      var fade = age > dl.dur + 0.6 ? Math.max(0, 1 - (age - dl.dur - 0.6) / 1) : 1;
-      var steps = 36, upto = Math.max(1, Math.round(steps * grow)), prev = null;
-      ctx.lineWidth = 1.2;
-      for (var k = 0; k <= upto; k++) {
-        var u = k / steps, pp = proj(slerp(dl.a, dl.b, u), 1 + dl.h * Math.sin(Math.PI * u));
-        var seen = pp[2] > 0 || Math.hypot(pp[0] - W / 2, pp[1] - W / 2) > R;
-        if (prev && seen && prev.seen) {
-          var tail = upto - k; var al = (grow < 1 ? Math.max(0.12, 1 - tail / 26) : 0.5) * fade;
-          ctx.strokeStyle = 'rgba(247,163,199,' + al.toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pp[0], pp[1]); ctx.stroke();
-        }
-        prev = { x: pp[0], y: pp[1], seen: seen };
+      var dl = deals[di], age = reduce ? dl.dur * 1.2 : t - dl.born, grow = Math.min(1, age / dl.dur);
+      if (age > dl.dur + 1800) { deals.splice(di, 1); continue; }
+      var fade = age > dl.dur + 700 ? Math.max(0, 1 - (age - dl.dur - 700) / 1100) : 1;
+      // ease-out growth for a smooth glide
+      var e = 1 - Math.pow(1 - grow, 2.2), fpos = e * STEPS, kmax = Math.floor(fpos), frac = fpos - kmax, pts = dl.pts;
+      // body: one stroke for the arc so far
+      ctx.beginPath(); var on2 = false, hx = 0, hy = 0, hv = false, tx = 0, ty = 0;
+      for (var s2 = 0; s2 <= kmax + 1 && s2 <= STEPS; s2++) {
+        var ix = s2 * 4, o2 = P(pts[ix], pts[ix + 1], pts[ix + 2], pts[ix + 3]), px = o2[0], py = o2[1], vis = seen(o2);
+        if (s2 === kmax + 1) { px = tx + (px - tx) * frac; py = ty + (py - ty) * frac; }
+        if (vis) { on2 ? ctx.lineTo(px, py) : ctx.moveTo(px, py); on2 = true; } else on2 = false;
+        tx = o2[0]; ty = o2[1]; hx = px; hy = py; hv = vis;
       }
-      // start dot
-      var s0 = proj(dl.a); if (s0[2] > 0) { ctx.fillStyle = 'rgba(247,163,199,' + (0.9 * fade).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(s0[0], s0[1], 1.8, 0, Math.PI * 2); ctx.fill(); }
-      if (grow < 1) { // travelling head
-        if (prev && prev.seen) { ctx.fillStyle = '#FFFBF7'; ctx.shadowColor = '#F7D154'; ctx.shadowBlur = 8; ctx.fillRect(prev.x - 1.6, prev.y - 1.6, 3.2, 3.2); ctx.shadowBlur = 0; }
-      } else { // deal closed: burst at destination
-        var e = proj(dl.b), bt = Math.min(1, (age - dl.dur) / 0.9);
-        if (e[2] > 0) {
-          ctx.strokeStyle = 'rgba(247,209,84,' + ((1 - bt) * fade).toFixed(2) + ')'; ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.arc(e[0], e[1], 2 + bt * 14, 0, Math.PI * 2); ctx.stroke();
-          ctx.save(); ctx.translate(e[0], e[1]); ctx.rotate(Math.PI / 4); ctx.fillStyle = 'rgba(247,209,84,' + fade.toFixed(2) + ')'; ctx.fillRect(-2.6, -2.6, 5.2, 5.2); ctx.restore();
+      ctx.strokeStyle = 'rgba(194,24,91,' + ((grow < 1 ? 0.55 : 0.4) * fade).toFixed(3) + ')'; ctx.lineWidth = 1.4; ctx.stroke();
+      // origin dot
+      var oA = P(dl.A[0], dl.A[1], dl.A[2], 1); if (oA[2] > 0) { ctx.fillStyle = 'rgba(194,24,91,' + (0.85 * fade).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(oA[0], oA[1], 2, 0, 6.2832); ctx.fill(); }
+      if (grow < 1) {
+        if (hv) { ctx.fillStyle = 'rgba(194,24,91,0.18)'; ctx.beginPath(); ctx.arc(hx, hy, 6, 0, 6.2832); ctx.fill(); ctx.fillStyle = '#C2185B'; ctx.beginPath(); ctx.arc(hx, hy, 2.6, 0, 6.2832); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(hx, hy, 1.1, 0, 6.2832); ctx.fill(); }
+      } else {
+        var oB = P(dl.B[0], dl.B[1], dl.B[2], 1), bt = Math.min(1, (age - dl.dur) / 900);
+        if (oB[2] > 0) {
+          ctx.strokeStyle = 'rgba(194,24,91,' + ((1 - bt) * 0.9 * fade).toFixed(3) + ')'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(oB[0], oB[1], 3 + bt * 15, 0, 6.2832); ctx.stroke();
+          ctx.save(); ctx.translate(oB[0], oB[1]); ctx.rotate(0.7854); ctx.globalAlpha = fade; ctx.fillStyle = '#F7D154'; ctx.fillRect(-3.4, -3.4, 6.8, 6.8); ctx.strokeStyle = '#C2185B'; ctx.lineWidth = 1.2; ctx.strokeRect(-3.4, -3.4, 6.8, 6.8); ctx.restore(); ctx.globalAlpha = 1;
         }
       }
     }
-    // hub pulse
-    var h = proj(hq);
-    if (h[2] > 0) {
-      var pl = reduce ? 0 : (sec % 1.8) / 1.8;
-      ctx.strokeStyle = 'rgba(247,209,84,' + (1 - pl).toFixed(2) + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(h[0], h[1], 4 + pl * 16, 0, Math.PI * 2); ctx.stroke();
-      ctx.save(); ctx.translate(h[0], h[1]); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#F7D154'; ctx.fillRect(-3.5, -3.5, 7, 7); ctx.restore();
+    // hub
+    var hq = P(HQ[0], HQ[1], HQ[2], 1);
+    if (hq[2] > 0) {
+      var hx2 = hq[0], hy2 = hq[1], pl = reduce ? 0 : (t % 1800) / 1800;
+      ctx.strokeStyle = 'rgba(194,24,91,' + (1 - pl).toFixed(3) + ')'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(hx2, hy2, 5 + pl * 18, 0, 6.2832); ctx.stroke();
+      ctx.save(); ctx.translate(hx2, hy2); ctx.rotate(0.7854); ctx.fillStyle = '#2A0F22'; ctx.fillRect(-4, -4, 8, 8); ctx.restore();
     }
   }
   function frame(t) {
-    if (!last) last = t; var dt = Math.min(64, t - last); last = t;
-    if (!drag && !reduce) rot += vel * dt / 16;
+    if (!running) return;
+    var dt = last ? Math.min(50, t - last) : 16.7; last = t;
+    if (!drag) rot += VEL * dt;
     draw(t);
-    if (visible && !reduce) requestAnimationFrame(frame); else last = 0;
+    requestAnimationFrame(frame);
   }
-  function start() { if (!reduce) requestAnimationFrame(frame); else draw(0); }
+  function start() { if (reduce) { draw(0); return; } if (!running) { running = true; last = 0; requestAnimationFrame(frame); } }
+  function stop() { running = false; }
   wrap.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, r: rot }; wrap.setPointerCapture(e.pointerId); });
   wrap.addEventListener('pointermove', function (e) { if (!drag) return; rot = drag.r + (e.clientX - drag.x) / R * 1.2; if (reduce) draw(0); });
   ['pointerup', 'pointercancel'].forEach(function (n) { wrap.addEventListener(n, function () { drag = null; }); });
-  if ('ResizeObserver' in window) new ResizeObserver(function () { size(); if (reduce || !visible) draw(0); }).observe(wrap); else { size(); window.addEventListener('resize', size); }
   size();
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var was = visible; visible = es[0].isIntersecting; if (visible && !was) start(); }).observe(wrap);
-  start();
+  if ('ResizeObserver' in window) new ResizeObserver(function () { size(); if (!running) draw(performance.now()); }).observe(wrap); else window.addEventListener('resize', size);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(wrap); else start();
+  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : (visible && start()); });
 })();
 </script>
 </body>
