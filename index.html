@@ -107,6 +107,22 @@
   .stages em{flex:1;height:1px;background:var(--edge);min-width:6px}
   .spark{display:block;width:100%;height:46px}
   @media (max-width:640px){.feed .t{display:none}.desk-bot{grid-template-columns:1fr}.feed .st{width:68px}}
+  .hero-txt{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
+  @media (min-width:1080px){
+    .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:56px;text-align:left;padding:72px 24px 88px}
+    .hero-txt{align-items:flex-start}
+    .hero-txt .lockup{align-items:flex-start;margin-bottom:4px}
+    .hero-txt .lockup{gap:14px}
+    .hero-txt .lockup > svg{width:84px;height:84px}
+    .hero-txt .lockup .wordmark{font-size:34px}
+    .hero-txt .lockup .tagline{font-size:9.5px;margin-top:-4px}
+    .hero-txt h1{font-size:clamp(40px,4.3vw,62px)}
+    .hero-txt .cta,.hero-txt .facts{justify-content:flex-start}
+    .hero-txt .facts{margin-top:6px}
+    .desk{order:-1;margin-top:0;max-width:none}
+    .desk .feed-wrap{height:262px}
+    .desk-bot{grid-template-columns:1fr}
+  }
   .facts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0 0;padding:0;list-style:none}
   .facts li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--plum-2)}
   .facts li::before{content:"";width:8px;height:8px;background:var(--magenta);transform:rotate(45deg)}
@@ -392,6 +408,7 @@
 <main id="main">
   <section class="hero" id="top" style="padding:0">
     <div class="wrap">
+      <div class="hero-txt">
       <div class="lockup" role="img" aria-label="Alira International">
         <svg width="128" height="128" aria-hidden="true"><use href="#globe"/></svg>
         <span class="wordmark" aria-hidden="true"><svg class="lam"><use href="#lambda"/></svg>LIRA</span>
@@ -409,6 +426,7 @@
         <li>Worldwide trade</li>
         <li>Payment before loading</li>
       </ul>
+      </div>
       <div class="desk" role="img" aria-label="Illustration of deals being closed between countries">
         <div class="desk-top" aria-hidden="true"><i></i><i></i><i></i><span><b>alira</b> / deal-desk</span><span class="live">example flow</span></div>
         <div class="feed-wrap" aria-hidden="true"><ul class="feed" id="feed"></ul></div>
@@ -683,7 +701,7 @@
     function tick(anim, off) {
       var d = step();
       feed.insertBefore(row(d, anim, off), feed.firstChild);
-      while (feed.children.length > 7) feed.removeChild(feed.lastChild);
+      while (feed.children.length > 11) feed.removeChild(feed.lastChild);
       v = Math.max(6, Math.min(40, pts[N - 1] + (Math.random() - 0.38) * 7));
       pts.shift(); pts.push(v); drawSpark();
       if (anim) {
@@ -692,7 +710,7 @@
         feed.style.transition = 'transform .55s cubic-bezier(.2,.75,.2,1)'; feed.style.transform = 'translateY(0)';
       }
     }
-    for (var k = 0; k < 6; k++) tick(false, (6 - k) * 2);
+    for (var k = 0; k < 10; k++) tick(false, (10 - k) * 2);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var timer = null, visible = true;
     function run() { if (!timer && visible && !document.hidden) timer = setInterval(function () { tick(true); }, 1700); }
