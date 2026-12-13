@@ -397,7 +397,7 @@
           </div>
           <label>What are you looking for?<textarea name="message" placeholder="Brands, product types, quantities, delivery country…" required></textarea></label>
           <p class="error" id="form-error" role="alert" hidden>Please fill in your name, a valid email and what you're looking for.</p>
-          <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn btn-primary" type="submit" id="send-btn">Send enquiry</button>
           <p class="note" id="form-note">Your enquiry goes straight to our inbox. We reply by email.</p>
         </form>
@@ -455,12 +455,12 @@
       if (!f.checkValidity()) { showErr("Please fill in your name, a valid email and what you're looking for."); f.reportValidity(); return; }
       err.hidden = true;
       var d = new FormData(f);
-      if (d.get('_honey')) return;
+      var bot = !!d.get('botcheck'); if (bot) return;
       var payload = {
         name: d.get('name'), email: d.get('email'),
         company: d.get('company') || '-', category: d.get('category') || '-',
         message: d.get('message'),
-        access_key: KEY, from_name: 'Alira website',
+        access_key: KEY, from_name: 'Alira website', botcheck: bot,
         subject: 'Website enquiry – ' + (d.get('category') || 'general') + ' – ' + d.get('name')
       };
       btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>Sending…';
