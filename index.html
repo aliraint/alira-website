@@ -448,7 +448,7 @@
   (function () {
     var f = document.getElementById('enquiry'), err = document.getElementById('form-error'),
         btn = document.getElementById('send-btn'), sent = document.getElementById('form-sent'),
-        ENDPOINT = 'https://formsubmit.co/ajax/info@alirainternational.com';
+        ENDPOINT = 'https://api.web3forms.com/submit', KEY = 'dccbaf8e-2e22-4f9e-9413-dc491dd69eb2';
     function showErr(msg) { err.innerHTML = msg; err.hidden = false; }
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -460,8 +460,8 @@
         name: d.get('name'), email: d.get('email'),
         company: d.get('company') || '-', category: d.get('category') || '-',
         message: d.get('message'),
-        _subject: 'Website enquiry – ' + (d.get('category') || 'general') + ' – ' + d.get('name'),
-        _template: 'table', _captcha: 'false'
+        access_key: KEY, from_name: 'Alira website',
+        subject: 'Website enquiry – ' + (d.get('category') || 'general') + ' – ' + d.get('name')
       };
       btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>Sending…';
       var ctrl = 'AbortController' in window ? new AbortController() : null,
@@ -470,7 +470,7 @@
                         body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (res) {
-          if (!res.ok || String(res.j.success) !== 'true') throw new Error(res.j.message || 'failed');
+          if (!res.ok || res.j.success !== true) throw new Error(res.j.message || 'failed');
           document.getElementById('sent-email').textContent = payload.email;
           f.hidden = true; sent.hidden = false; sent.focus(); f.reset();
         })
