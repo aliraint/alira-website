@@ -115,8 +115,66 @@
 
   /* steps */
   .steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;list-style:none;margin:0;padding:0}
-  .steps li{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px 26px 26px;box-shadow:var(--shadow)}
-  .steps li::before{counter-increment:s;content:counter(s);display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:999px;background:var(--plum);color:var(--yellow);font-weight:800;margin-bottom:16px}
+  .steps li{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 12px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .steps li h3,.steps li p{padding:0 14px}
+  .viz{position:relative;height:150px;border-radius:14px;margin-bottom:20px;overflow:hidden;
+       background:radial-gradient(circle,rgba(194,24,91,.13) 1px,transparent 1.4px) 0 0/14px 14px,linear-gradient(160deg,#FFF6FA 0%,var(--blush) 100%);border:1px solid var(--line)}
+  .viz svg{position:absolute;inset:0;width:100%;height:100%}
+  .viz .tag{position:absolute;top:10px;left:12px;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;color:var(--muted);z-index:1}
+  .viz .tag b{color:var(--magenta);font-weight:700}
+  .viz .lbl{position:absolute;top:10px;right:12px;font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);opacity:.8;z-index:1}
+  .viz [class^="a-"],.viz [class*=" a-"]{transform-box:fill-box}
+  .v1 .a-send{opacity:0;transform-box:view-box}
+  .v1 .a-chip.c2,.v1 .a-chip.c3{opacity:0}
+  .v4 .a-truck{transform-box:view-box}
+  @media (prefers-reduced-motion:no-preference){
+    .viz *{animation-duration:6s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.5,0,.2,1);animation-fill-mode:both;animation-play-state:paused}
+    .steps.play .viz *{animation-play-state:running}
+    /* 1 – message */
+    .v1 .a-line{transform-origin:left center;animation-name:typeLine}
+    .v1 .a-line:nth-of-type(2){animation-delay:.25s}.v1 .a-line:nth-of-type(3){animation-delay:.5s}
+    .v1 .a-bubble{transform-origin:left bottom;animation-name:bubbleIn}
+    .v1 .a-send{offset-path:path('M150 64 C168 34 184 34 196 52');offset-rotate:0deg;animation-name:sendDot}
+    .v1 .a-ring{transform-origin:center;animation-name:ringHit}
+    .v1 .a-chip{animation-name:chipCycle;opacity:0}
+    .v1 .a-chip.c2{animation-delay:-4s}.v1 .a-chip.c3{animation-delay:-2s}
+    /* 2 – offer */
+    .v2 .a-box{animation-name:boxDrop}
+    .v2 .b2{animation-delay:.25s}.v2 .b3{animation-delay:.5s}.v2 .b4{animation-delay:.75s}.v2 .b5{animation-delay:1s}.v2 .b6{animation-delay:1.25s}
+    .v2 .a-price{transform-origin:50% 0;animation-name:tagSwing}
+    .v2 .a-scan{animation-name:scan}
+    /* 3 – confirm */
+    .v3 .a-line{transform-origin:left center;animation-name:writeLine}
+    .v3 .l2{animation-delay:.3s}.v3 .l3{animation-delay:.6s}.v3 .l4{animation-delay:.9s}
+    .v3 .a-sign{stroke-dasharray:120;animation-name:signDraw}
+    .v3 .a-stamp{transform-origin:center;animation-name:stampIn}
+    .v3 .a-check{stroke-dasharray:40;animation-name:checkDraw}
+    .v3 .a-ring{transform-origin:center;animation-name:ringStamp}
+    /* 4 – pay & collect */
+    .v4 .a-road{animation-name:road;animation-timing-function:linear}
+    .v4 .a-paid{transform-origin:center;animation-name:paidPop}
+    .v4 .a-truck{animation-name:truckDrive}
+    .v4 .a-wheel{transform-origin:center;animation-name:wheel;animation-timing-function:linear;animation-duration:.6s}
+    .v4 .a-load{animation-name:loadBox}
+  }
+  @keyframes typeLine{0%,8%{transform:scaleX(0)}22%,78%{transform:scaleX(1)}90%,100%{transform:scaleX(0)}}
+  @keyframes bubbleIn{0%{transform:scale(.6);opacity:0}8%,86%{transform:scale(1);opacity:1}96%,100%{transform:scale(.9);opacity:0}}
+  @keyframes sendDot{0%,34%{offset-distance:0%;opacity:0}38%{opacity:1}56%{offset-distance:100%;opacity:1}60%,100%{offset-distance:100%;opacity:0}}
+  @keyframes ringHit{0%,55%{transform:scale(.6);opacity:0}58%{opacity:.9}74%,100%{transform:scale(1.9);opacity:0}}
+  @keyframes chipCycle{0%{opacity:0;transform:translateY(4px)}6%,28%{opacity:1;transform:none}34%,100%{opacity:0;transform:translateY(-4px)}}
+  @keyframes boxDrop{0%{transform:translateY(-46px);opacity:0}10%{transform:translateY(2px);opacity:1}13%,84%{transform:none;opacity:1}94%,100%{transform:none;opacity:0}}
+  @keyframes tagSwing{0%,40%{transform:rotate(-70deg) scale(.4);opacity:0}50%{transform:rotate(12deg) scale(1);opacity:1}56%{transform:rotate(-6deg)}62%,86%{transform:rotate(3deg);opacity:1}94%,100%{opacity:0}}
+  @keyframes scan{0%,20%{transform:translateX(0);opacity:0}24%{opacity:.7}40%{transform:translateX(100px);opacity:.7}44%,100%{transform:translateX(100px);opacity:0}}
+  @keyframes writeLine{0%,4%{transform:scaleX(0)}16%,86%{transform:scaleX(1)}94%,100%{transform:scaleX(0)}}
+  @keyframes signDraw{0%,32%{stroke-dashoffset:120}50%,86%{stroke-dashoffset:0}94%,100%{stroke-dashoffset:120}}
+  @keyframes stampIn{0%,52%{transform:scale(1.8);opacity:0}58%{transform:scale(.92);opacity:1}62%,86%{transform:scale(1);opacity:1}94%,100%{opacity:0}}
+  @keyframes checkDraw{0%,58%{stroke-dashoffset:40}68%,86%{stroke-dashoffset:0}94%,100%{stroke-dashoffset:40}}
+  @keyframes ringStamp{0%,57%{transform:scale(.8);opacity:0}60%{opacity:.8}76%,100%{transform:scale(1.8);opacity:0}}
+  @keyframes road{from{stroke-dashoffset:0}to{stroke-dashoffset:-96}}
+  @keyframes paidPop{0%{transform:scale(0);opacity:0}8%{transform:scale(1.15);opacity:1}12%,88%{transform:scale(1);opacity:1}96%,100%{transform:scale(.6);opacity:0}}
+  @keyframes truckDrive{0%,12%{transform:translateX(-200px)}36%,58%{transform:translateX(0)}86%,100%{transform:translateX(200px)}}
+  @keyframes wheel{to{transform:rotate(360deg)}}
+  @keyframes loadBox{0%,40%{transform:translate(0,0);opacity:1}50%{transform:translate(64px,-8px);opacity:1}53%,100%{transform:translate(64px,-8px);opacity:0}}
   .steps h3{margin:0 0 6px;font-size:18px;font-weight:800}
   .steps p{margin:0;color:var(--muted)}
 
@@ -312,10 +370,65 @@
       <h2>From enquiry to pickup</h2>
       <p class="section-lede">Straightforward, in writing, and with no surprises on volume or price.</p>
       <ol class="steps">
-        <li><h3>Tell us what you buy</h3><p>Product types, brands, quantities and where you are. By email or WhatsApp.</p></li>
-        <li><h3>Get a clear offer</h3><p>Photos, quantity, units per pallet, location and price per volume.</p></li>
-        <li><h3>Confirm in writing</h3><p>We confirm price, quantity and terms in one short email.</p></li>
-        <li><h3>Pay, then collect</h3><p>Payment before loading. Collect yourself, or ask us for a transport quote.</p></li>
+        <li><div class="viz v1" aria-hidden="true"><span class="tag"><b>01</b> / 04</span><span class="lbl">Enquiry</span>
+<svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet">
+  <g class="a-bubble"><path d="M26 40a12 12 0 0 1 12-12h96a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12H50l-14 12 2-12a12 12 0 0 1-12-12z" fill="#fff" stroke="#E8C3D4" stroke-width="1.4"/>
+  <rect class="a-line" x="40" y="44" width="86" height="6" rx="3" fill="#2A0F22" opacity=".22"/>
+  <rect class="a-line" x="40" y="57" width="64" height="6" rx="3" fill="#2A0F22" opacity=".22"/>
+  <rect class="a-line" x="40" y="70" width="74" height="6" rx="3" fill="#C2185B" opacity=".55"/></g>
+  <path d="M150 64C168 34 184 34 196 52" fill="none" stroke="#C2185B" stroke-width="1.4" stroke-dasharray="3 4" opacity=".55"/>
+  <circle class="a-send" cx="0" cy="0" r="4.5" fill="#C2185B"/>
+  <g transform="translate(206 64)"><circle class="a-ring" cx="0" cy="0" r="17" fill="none" stroke="#C2185B" stroke-width="1.6" opacity="0"/><g class="a-globe"><circle cx="0" cy="0" r="17" fill="#fff" stroke="#2A0F22" stroke-width="2"/><path d="M-17 0H17" stroke="#2A0F22" stroke-width="1.8"/><path d="M0.5 -16.5C-7.5 -11 -7.5 11 0.5 16.5" fill="none" stroke="#C2185B" stroke-width="1.6"/><rect x="4.5" y="-3" width="6" height="6" fill="#C2185B" transform="rotate(45 7.5 0)"/></g></g>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#9E1149">
+    <g class="a-chip c1"><rect x="182" y="96" width="48" height="18" rx="9" fill="#FFF1C2"/><text x="206" y="108.5" text-anchor="middle">EN</text></g>
+    <g class="a-chip c2"><rect x="182" y="96" width="48" height="18" rx="9" fill="#FFF1C2"/><text x="206" y="108.5" text-anchor="middle">DE</text></g>
+    <g class="a-chip c3"><rect x="182" y="96" width="48" height="18" rx="9" fill="#FFF1C2"/><text x="206" y="108.5" text-anchor="middle">FR</text></g>
+  </g>
+</svg></div><h3>Tell us what you buy</h3><p>Product types, brands, quantities and where you are. By email or WhatsApp.</p></li>
+        <li><div class="viz v2" aria-hidden="true"><span class="tag"><b>02</b> / 04</span><span class="lbl">Offer</span>
+<svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet">
+  <path d="M30 118H150" stroke="#2A0F22" stroke-width="1" opacity=".25"/>
+  <rect x="38" y="108" width="100" height="7" rx="1.5" fill="#2A0F22"/>
+  <rect x="42" y="115" width="10" height="5" fill="#2A0F22"/><rect x="83" y="115" width="10" height="5" fill="#2A0F22"/><rect x="124" y="115" width="10" height="5" fill="#2A0F22"/>
+  <g class="a-box b1"><rect x="41" y="86" width="30" height="22" rx="2" fill="#fff" stroke="#2A0F22" stroke-width="1.6"/><path d="M56 86v8" stroke="#C2185B" stroke-width="2"/></g><g class="a-box b2"><rect x="73" y="86" width="30" height="22" rx="2" fill="#fff" stroke="#2A0F22" stroke-width="1.6"/><path d="M88 86v8" stroke="#C2185B" stroke-width="2"/></g><g class="a-box b3"><rect x="105" y="86" width="30" height="22" rx="2" fill="#fff" stroke="#2A0F22" stroke-width="1.6"/><path d="M120 86v8" stroke="#C2185B" stroke-width="2"/></g><g class="a-box b4"><rect x="41" y="63" width="30" height="22" rx="2" fill="#fff" stroke="#2A0F22" stroke-width="1.6"/><path d="M56 63v8" stroke="#C2185B" stroke-width="2"/></g><g class="a-box b5"><rect x="73" y="63" width="30" height="22" rx="2" fill="#fff" stroke="#2A0F22" stroke-width="1.6"/><path d="M88 63v8" stroke="#C2185B" stroke-width="2"/></g><g class="a-box b6"><rect x="105" y="63" width="30" height="22" rx="2" fill="#fff" stroke="#2A0F22" stroke-width="1.6"/><path d="M120 63v8" stroke="#C2185B" stroke-width="2"/></g>
+  <rect class="a-scan" x="38" y="58" width="3" height="50" rx="1.5" fill="#C2185B" opacity="0"/>
+  <g transform="translate(186 46)"><g class="a-price">
+    <path d="M0 -14V0" stroke="#2A0F22" stroke-width="1.4"/>
+    <path d="M-26 6h44l10 14-10 14h-44z" fill="#F7D154" stroke="#2A0F22" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="20" cy="20" r="2.6" fill="#fff" stroke="#2A0F22" stroke-width="1.2"/>
+    <text x="-4" y="25" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="800" fill="#2A0F22">€ / pc</text>
+  </g></g>
+</svg></div><h3>Get a clear offer</h3><p>Photos, quantity, units per pallet, location and price per volume.</p></li>
+        <li><div class="viz v3" aria-hidden="true"><span class="tag"><b>03</b> / 04</span><span class="lbl">Confirm</span>
+<svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet">
+  <rect x="66" y="30" width="108" height="110" rx="10" fill="#fff" stroke="#E8C3D4" stroke-width="1.4"/>
+  <rect x="80" y="44" width="40" height="6" rx="3" fill="#C2185B" opacity=".7"/>
+  <rect class="a-line l1" x="80" y="60" width="78" height="5" rx="2.5" fill="#2A0F22" opacity=".2"/>
+  <rect class="a-line l2" x="80" y="72" width="66" height="5" rx="2.5" fill="#2A0F22" opacity=".2"/>
+  <rect class="a-line l3" x="80" y="84" width="72" height="5" rx="2.5" fill="#2A0F22" opacity=".2"/>
+  <rect class="a-line l4" x="80" y="96" width="44" height="5" rx="2.5" fill="#2A0F22" opacity=".2"/>
+  <path class="a-sign" d="M80 124c6-10 10-10 12-2s6 6 10-4 8-8 9 2 6 6 12-2" fill="none" stroke="#2A0F22" stroke-width="1.8" stroke-linecap="round"/>
+  <g transform="translate(160 116)">
+    <circle class="a-ring" cx="0" cy="0" r="17" fill="none" stroke="#C2185B" stroke-width="1.6" opacity="0"/>
+    <g class="a-stamp"><circle cx="0" cy="0" r="17" fill="#C2185B"/><path class="a-check" d="M-7 0.5l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </g>
+</svg></div><h3>Confirm in writing</h3><p>We confirm price, quantity and terms in one short email.</p></li>
+        <li><div class="viz v4" aria-hidden="true"><span class="tag"><b>04</b> / 04</span><span class="lbl">Collect</span>
+<svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet">
+  <path class="a-road" d="M0 128H240" stroke="#2A0F22" stroke-width="2" stroke-dasharray="14 10" opacity=".3"/>
+  <g transform="translate(40 52)"><g class="a-paid"><circle r="16" fill="#F7D154" stroke="#2A0F22" stroke-width="1.6"/><text y="5" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="15" font-weight="800" fill="#2A0F22">€</text>
+    <circle cx="12" cy="-12" r="7" fill="#C2185B"/><path d="M8.8 -12l2.2 2.2 4-4.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+  <rect x="26" y="120" width="30" height="4" fill="#2A0F22"/>
+  <g class="a-load"><rect x="30" y="104" width="22" height="16" rx="2" fill="#fff" stroke="#2A0F22" stroke-width="1.6"/><path d="M41 104v6" stroke="#C2185B" stroke-width="2"/></g>
+  <g class="a-truck">
+    <rect x="84" y="86" width="64" height="34" rx="3" fill="#fff" stroke="#2A0F22" stroke-width="1.8"/>
+    <path d="M92 103h48" stroke="#C2185B" stroke-width="1.6" opacity=".6"/>
+    <path d="M148 96h14l8 10v14h-22z" fill="#2A0F22"/>
+    <path d="M152 99h8l5 7h-13z" fill="#FCEEF4"/>
+    <g transform="translate(100 122)"><g class="a-wheel"><circle r="7" fill="#2A0F22"/><circle r="2.6" fill="#fff"/><path d="M0 -5V5" stroke="#fff" stroke-width="1.2"/></g></g>
+    <g transform="translate(158 122)"><g class="a-wheel"><circle r="7" fill="#2A0F22"/><circle r="2.6" fill="#fff"/><path d="M0 -5V5" stroke="#fff" stroke-width="1.2"/></g></g>
+  </g>
+</svg></div><h3>Pay, then collect</h3><p>Payment before loading. Collect yourself, or ask us for a transport quote.</p></li>
       </ol>
     </div>
   </section>
@@ -445,6 +558,11 @@
 
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
+  (function () {
+    var st = document.querySelector('#how .steps'); if (!st) return;
+    if (!('IntersectionObserver' in window)) { st.classList.add('play'); return; }
+    new IntersectionObserver(function (es) { es.forEach(function (e) { st.classList.toggle('play', e.isIntersecting); }); }, { threshold: 0.15 }).observe(st);
+  })();
   (function () {
     var f = document.getElementById('enquiry'), err = document.getElementById('form-error'),
         btn = document.getElementById('send-btn'), sent = document.getElementById('form-sent'),
