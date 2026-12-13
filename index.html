@@ -92,10 +92,15 @@
   .st.confirm{background:var(--yellow-soft);color:#7A5A00}
   .st.loaded{background:var(--magenta);color:#fff}
   .feed .id{flex:none;color:var(--magenta);font-weight:700}
+  .feed .r{display:inline-flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .feed .r i{font-style:normal;color:var(--magenta);font-weight:700}
+  .feed .cc{flex:none;font-size:10px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:3px 4px}
   .feed .d{overflow:hidden;text-overflow:ellipsis;min-width:0}
   .feed li.new{animation:rowIn .6s cubic-bezier(.2,.75,.2,1)}
   @keyframes rowIn{from{opacity:0}to{opacity:1}}
   .desk-bot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center;padding:14px 16px 16px;border-top:1px solid var(--line);background:#FFFBFD}
+  .cap{font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted)}
+  .cap b{color:var(--magenta);font-weight:700}
   .stages{display:flex;align-items:center;gap:6px;font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--muted)}
   .stages span{padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;transition:background .35s,color .35s,border-color .35s}
   .stages span.on{background:var(--magenta);border-color:var(--magenta);color:#fff}
@@ -404,11 +409,11 @@
         <li>Worldwide trade</li>
         <li>Payment before loading</li>
       </ul>
-      <div class="desk" role="img" aria-label="Illustration of deals moving from offer to loaded">
+      <div class="desk" role="img" aria-label="Illustration of deals being closed between countries">
         <div class="desk-top" aria-hidden="true"><i></i><i></i><i></i><span><b>alira</b> / deal-desk</span><span class="live">example flow</span></div>
         <div class="feed-wrap" aria-hidden="true"><ul class="feed" id="feed"></ul></div>
         <div class="desk-bot" aria-hidden="true">
-          <div class="stages" id="stages"><span>OFFER</span><em></em><span>MATCH</span><em></em><span>CONFIRM</span><em></em><span>LOADED</span></div>
+          <div class="cap">Deals closed <b>country to country</b></div>
           <svg class="spark" viewBox="0 0 300 46" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#C2185B" stop-opacity=".22"/><stop offset="1" stop-color="#C2185B" stop-opacity="0"/></linearGradient></defs><path id="spA" fill="url(#sg)"/><path id="spL" fill="none" stroke="#C2185B" stroke-width="1.8" vector-effect="non-scaling-stroke"/><circle id="spD" r="3" fill="#C2185B"/></svg>
         </div>
       </div>
@@ -653,30 +658,16 @@
   document.getElementById('yr').textContent = new Date().getFullYear();
   (function () {
     var feed = document.getElementById('feed'); if (!feed) return;
-    var stagesEl = document.querySelectorAll('#stages span');
-    var CATS = ['Cosmetics', 'Branded clothing', 'Detergents', 'Electronics', 'Toys', 'Footwear', 'Household goods', 'Beverages', 'Sportswear', 'Kitchenware', 'Personal care', 'Stationery'];
-    var VOLS = ['4 pallets', '1 truck', '12 pallets', 'full lot', '2 trucks', '26 pallets', '8 pallets', '33 pallets'];
-    var CC = ['BE', 'NL', 'DE', 'FR', 'PL', 'IT', 'ES', 'GB', 'AE', 'US', 'TR', 'CZ', 'RO', 'SE'];
-    var STAGES = [['offer', 'OFFER'], ['match', 'MATCH'], ['confirm', 'CONFIRM'], ['loaded', 'LOADED']];
+    var C = [['BE','Belgium'],['NL','Netherlands'],['DE','Germany'],['FR','France'],['PL','Poland'],['IT','Italy'],['ES','Spain'],['GB','United Kingdom'],['AE','UAE'],['US','United States'],['TR','Türkiye'],['CZ','Czechia'],['RO','Romania'],['SE','Sweden'],['PT','Portugal'],['AT','Austria'],['DK','Denmark'],['GR','Greece'],['HU','Hungary'],['SA','Saudi Arabia'],['MA','Morocco'],['CA','Canada']];
     var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
-    var nextId = 1040 + Math.floor(Math.random() * 300), deals = [];
-    function newDeal() {
-      var a = pick(CC), b = pick(CC); while (b === a) b = pick(CC);
-      return { id: 'A-' + (nextId++), stage: 0, txt: pick(CATS) + ' · ' + pick(VOLS) + ' · ' + a + ' → ' + b };
-    }
-    function step() {
-      var d;
-      if (deals.length < 3 || Math.random() < 0.35) { d = newDeal(); deals.push(d); }
-      else { d = deals[Math.floor(Math.random() * deals.length)]; d.stage++; }
-      if (d.stage >= 3) { d.stage = 3; deals.splice(deals.indexOf(d), 1); }
-      return d;
-    }
+    var last = null;
+    function step() { var a = pick(C), b = pick(C); while (b === a || (last && a === last[0] && b === last[1])) b = pick(C); last = [a, b]; return { a: a, b: b }; }
     function tm(off) { var n = new Date(Date.now() - (off || 0) * 1000); return [n.getHours(), n.getMinutes(), n.getSeconds()].map(function (x) { return ('0' + x).slice(-2); }).join(':'); }
     function row(d, anim, off) {
       var li = document.createElement('li'); if (anim) li.className = 'new';
-      var st = STAGES[d.stage];
-      li.innerHTML = '<span class="t">' + tm(off) + '</span><span class="st ' + st[0] + '">' + st[1] + '</span><span class="id">#' + d.id + '</span><span class="d"></span>';
-      li.lastChild.textContent = d.txt;
+      li.innerHTML = '<span class="t">' + tm(off) + '</span><span class="st loaded">CLOSED</span><span class="r"><span class="cc"></span><span class="n1"></span><i>→</i><span class="cc"></span><span class="n2"></span></span>';
+      var cc = li.querySelectorAll('.cc'); cc[0].textContent = d.a[0]; cc[1].textContent = d.b[0];
+      li.querySelector('.n1').textContent = d.a[1]; li.querySelector('.n2').textContent = d.b[1];
       return li;
     }
     // spark line
@@ -693,8 +684,7 @@
       var d = step();
       feed.insertBefore(row(d, anim, off), feed.firstChild);
       while (feed.children.length > 7) feed.removeChild(feed.lastChild);
-      stagesEl.forEach(function (s, i) { s.classList.toggle('on', i === d.stage); });
-      v = Math.max(6, Math.min(40, pts[N - 1] + (Math.random() - (d.stage === 3 ? 0.2 : 0.5)) * 7));
+      v = Math.max(6, Math.min(40, pts[N - 1] + (Math.random() - 0.38) * 7));
       pts.shift(); pts.push(v); drawSpark();
       if (anim) {
         feed.style.transition = 'none'; feed.style.transform = 'translateY(-28px)';
